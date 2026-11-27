@@ -1,21 +1,21 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../data/app_store.dart';
-import '../beranda/beranda_page.dart';
-import '../input/input_page.dart';
-import '../katalog/katalog_page.dart';
-import '../laporan/laporan_page.dart';
-import '../pengaturan/pengaturan_page.dart';
-import '../produk/produk_page.dart';
-import '../restock/restock_page.dart';
-import '../riwayat/riwayat_page.dart';
-import '../tabungan/tabungan_page.dart';
-import '../theme/app_theme.dart';
-import '../theme/theme_controller.dart';
-import '../widgets/glass.dart';
+import '../../config/dependencies.dart';
+import '../../data/repositories/pesanan_repository.dart';
+import '../core/widgets/splash_view.dart';
+import '../core/widgets/state_view.dart';
+import '../daftar_produk/daftar_produk_screen.dart';
+import '../home/home_screen.dart';
+import '../input/input_screen.dart';
+import '../profil/profil_screen.dart';
+import '../restok/restok_screen.dart';
+import 'nav_melayang.dart';
+import 'tab_nav.dart';
 
+/// Kerangka utama: 5 tab.
+/// Beranda · Produk · Catat · Restok (badge) · Profil
+/// Tabungan dibuka dari Beranda dan Profil.
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -24,139 +24,98 @@ class AppShell extends StatefulWidget {
 }
 
 class _AppShellState extends State<AppShell> {
-  int _index = 0;
-  static const _judul = ['DAGIRA', 'Input', 'Restock', 'Laporan', 'Tabungan'];
+  int _index = TabAplikasi.beranda;
+  int _restokSub = 0;
+  int _restokVersi = 0;
+  late Future<void> _siap;
 
-  void _buka(Widget page) {
-    Navigator.pop(context);
-    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
+  @override
+  void initState() {
+    super.initState();
+    _siap = siapkanData(context);
   }
 
-  void _robot() {
-    final n = context.read<AppStore>().jalankanRobot();
-    ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..showSnackBar(SnackBar(
-          content: Text(n == 0
-              ? 'Robot selesai menghitung. Tidak ada rekomendasi baru.'
-              : 'Robot selesai. $n rekomendasi baru menunggu keputusan Anda.')));
+  void _ulangi() => setState(() => _siap = siapkanData(context));
+
+  /// Pindah tab dari layar lain. Untuk tab Restok, [sub] memilih
+  /// bagian yang langsung terbuka (0 usulan, 1 pesanan, 2 supplier).
+  void _pindah(int tab, {int sub = 0}) {
+    setState(() {
+      if (tab == TabAplikasi.restok) {
+        _restokSub = sub;
+        _restokVersi++; // membuat ulang layar Restok agar sub-tab berganti
+      }
+      _index = tab;
+    });
+  }
+
+  PreferredSizeWidget? _appBar() {
+    switch (_index) {
+      case TabAplikasi.beranda:
+        return AppBar(title: const Text('DAGIRA'));
+      case TabAplikasi.produk:
+        return AppBar(title: const Text('Produk'));
+      case TabAplikasi.profil:
+        return AppBar(title: const Text('Profil'));
+      default:
+        return null; // Catat dan Restok punya AppBar sendiri
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final user = FirebaseAuth.instance.currentUser!;
-    final c = context.dg;
-    final s = context.watch<AppStore>();
-    final menunggu = s.rekom.where((r) => r.status == 'menunggu').length;
+    return FutureBuilder<void>(
+      future: _siap,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          return const SplashView();
+        }
+        if (snap.hasError) {
+          return Scaffold(
+            body: StateView(
+              gambar: 'assets/images/no-internet.png',
+              judul: 'Gagal menyiapkan data',
+              pesan: 'Periksa koneksi lalu coba lagi.',
+              tombol: 'Coba lagi',
+              aksi: _ulangi,
+            ),
+          );
+        }
+        return _utama(context);
+      },
+    );
+  }
 
-    final halaman = [
-      BerandaPage(onGoto: (i) => setState(() => _index = i)),
-      const InputPage(),
-      const RestockPage(),
-      const LaporanPage(),
-      const TabunganPage(),
+  Widget _utama(BuildContext context) {
+    final halaman = <Widget>[
+      HomeScreen(onGoto: _pindah),
+      const DaftarProdukScreen(),
+      InputScreen(onGoto: _pindah),
+      RestokScreen(key: ValueKey('restok$_restokVersi'), tabAwal: _restokSub),
+      ProfilScreen(onGoto: _pindah),
     ];
 
     return Scaffold(
       extendBody: true,
-      appBar: AppBar(
-        title: Text(_judul[_index]),
-        actions: [
-          IconButton(
-            tooltip: 'Jalankan robot',
-            icon: const Icon(Icons.smart_toy_outlined),
-            onPressed: _robot,
-          ),
-        ],
-      ),
-      drawer: Drawer(
-        backgroundColor: c.card,
-        child: SafeArea(
-          child: Column(children: [
-            UserAccountsDrawerHeader(
-              decoration: BoxDecoration(color: c.brand),
-              accountName: Text(user.displayName ?? 'Pemilik',
-                  style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w800)),
-              accountEmail: Text(user.email ?? '',
-                  style: const TextStyle(color: Colors.white70)),
-              currentAccountPicture: CircleAvatar(
-                backgroundImage:
-                    user.photoURL != null ? NetworkImage(user.photoURL!) : null,
-                child: user.photoURL == null ? const Icon(Icons.person) : null,
-              ),
-            ),
-            ListTile(
-                leading: const Icon(Icons.inventory_2_outlined),
-                title: const Text('Produk saya'),
-                onTap: () => _buka(const ProdukPage())),
-            ListTile(
-                leading: const Icon(Icons.local_shipping_outlined),
-                title: const Text('Supplier'),
-                onTap: () => _buka(const SupplierPage())),
-            ListTile(
-                leading: const Icon(Icons.storefront_outlined),
-                title: const Text('Katalog produk'),
-                onTap: () => _buka(const KatalogPage())),
-            ListTile(
-                leading: const Icon(Icons.history),
-                title: const Text('Riwayat & aktivitas'),
-                onTap: () => _buka(const RiwayatPage())),
-            ListTile(
-                leading: const Icon(Icons.tune),
-                title: const Text('Pengaturan'),
-                onTap: () => _buka(const PengaturanPage())),
-            const Spacer(),
-            const Divider(height: 1),
-            SwitchListTile(
-              secondary: const Icon(Icons.dark_mode_outlined),
-              title: const Text('Mode gelap'),
-              value: context.watch<ThemeController>().isDark,
-              onChanged: (v) => context.read<ThemeController>().setGelap(v),
-            ),
-            ListTile(
-              leading: Icon(Icons.logout, color: c.keluar),
-              title: Text('Keluar', style: TextStyle(color: c.keluar)),
-              onTap: () => FirebaseAuth.instance.signOut(),
-            ),
-          ]),
-        ),
-      ),
+      appBar: _appBar(),
       body: IndexedStack(index: _index, children: halaman),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          child: GlassCard(
-            blur: true,
-            radius: 32,
-            padding: EdgeInsets.zero,
-            child: NavigationBar(
-              height: 64,
-              selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
-              destinations: [
-                const NavigationDestination(
-                    icon: Icon(Icons.store_outlined),
-                    selectedIcon: Icon(Icons.store),
-                    label: 'Beranda'),
-                const NavigationDestination(
-                    icon: Icon(Icons.edit_note), label: 'Input'),
-                NavigationDestination(
-                    icon: Badge(
-                        isLabelVisible: menunggu > 0,
-                        label: Text('$menunggu'),
-                        child: const Icon(Icons.inventory_2_outlined)),
-                    selectedIcon: Badge(
-                        isLabelVisible: menunggu > 0,
-                        label: Text('$menunggu'),
-                        child: const Icon(Icons.inventory_2)),
-                    label: 'Restock'),
-                const NavigationDestination(
-                    icon: Icon(Icons.insights), label: 'Laporan'),
-                const NavigationDestination(
-                    icon: Icon(Icons.savings_outlined),
-                    selectedIcon: Icon(Icons.savings),
-                    label: 'Tabungan'),
+          child: Consumer<PesananRepository>(
+            builder: (_, pesanan, _) => NavMelayang(
+              index: _index,
+              onTap: (i) => setState(() => _index = i),
+              item: [
+                const NavItem(Icons.home_outlined, Icons.home, 'Beranda'),
+                const NavItem(
+                    Icons.category_outlined, Icons.category, 'Produk'),
+                const NavItem(
+                    Icons.add_circle_outline, Icons.add_circle, 'Catat'),
+                NavItem(Icons.local_shipping_outlined, Icons.local_shipping,
+                    'Restok',
+                    badge: pesanan.jumlahBelumSelesai),
+                const NavItem(Icons.person_outline, Icons.person, 'Profil'),
               ],
             ),
           ),
