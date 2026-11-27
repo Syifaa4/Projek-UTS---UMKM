@@ -1,7 +1,7 @@
 # DAGIRA — Copilot Keputusan Harian UMKM
 
 > Tugas Flutter: aplikasi berarsitektur berlapis (tema bebas)
-> Penyusun: **Syifa Nurul Afifah — 20240040286 - TI24 G** 
+> Penyusun: **Syifa Nurul Afifah — 20240040286 - TI24 G**
 
 DAGIRA membantu pemilik usaha mikro dan kecil memutuskan **apa yang perlu dibeli, berapa banyak, dan apakah uangnya cukup**. Prinsipnya: *catat sekali, sisanya otomatis*. Penjualan dicatat sekali lewat kasir, lalu stok, kas, usulan restok, pesan WhatsApp ke supplier, dan dana tabungan mengikuti.
 
@@ -56,32 +56,56 @@ Empat jenis usaha (beli lalu jual, diolah, paket, karya satuan) dihitung dengan 
 
 > **Belum dibuat** (tidak ada di aplikasi saat ini): Tanya DAGIRA (AI agent), hitung modal dengan bahasa sehari-hari (AI), Rapor Usaha PDF, struk PDF, pengingat kalender, scan nota. Rencananya ada di `docs/PROJECT.md`.
 
-## 5. Tangkapan layar
+
+## 5. Demo Aplikasi
+https://drive.google.com/file/d/1F9xSXVpRmwNjMqZ3CQmuBGdy0vYVcYTo/view?usp=sharing
+
+## 6. Tangkapan layar
 
 > **TODO sebelum kumpul:** ambil screenshot dari aplikasi yang berjalan, simpan di `docs/screenshots/` dengan nama berikut.
 
-| Beranda | Produk | Restok | Insight |
-|---|---|---|---|
-| ![Beranda](docs/screenshots/beranda.png) | ![Produk](docs/screenshots/produk.png) | ![Restok](docs/screenshots/restok.png) | ![Insight](docs/screenshots/insight.png) |
+<table>
+  <tr>
+    <th align="center">Beranda</th>
+    <th align="center">Produk</th>
+    <th align="center">Catat</th>
+    <th align="center">Restok</th>
+    <th align="center">Profil</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://github.com/user-attachments/assets/c127a94b-6938-47bc-b509-4109baff9fcc" alt="Beranda" width="160"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/940dfa16-cf80-494e-ab25-d54e83ce2eb3" alt="Produk" width="160"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/3cd914ad-f433-4c00-9e6f-014584794c56" alt="Catat" width="160"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/db8f9641-31ca-4010-ad10-c1e3c7f23447" alt="Restok" width="160"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/357042b7-6430-49dc-b381-aa46e096b9c0" alt="Profil" width="160"></td>
+  </tr>
+</table>
 
 **Beranda sebelum dan sesudah item checklist dicentang** (badge Restok dan angka "Pesanan belum diterima" berubah):
 
-| Sebelum dicentang | Sesudah dicentang |
-|---|---|
-| ![Sebelum](docs/screenshots/beranda_sebelum.png) | ![Sesudah](docs/screenshots/beranda_sesudah.png) |
+<table>
+  <tr>
+    <th align="center">Sebelum dicentang</th>
+    <th align="center">Sesudah dicentang</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://github.com/user-attachments/assets/16b6a83c-dabf-499f-ae2a-aefd6eb7cece" alt="Sebelum dicentang" width="200"></td>
+    <td align="center"><img src="https://github.com/user-attachments/assets/b91ec54e-2305-469c-8a08-c0671cb5ba25" alt="Sesudah dicentang" width="200"></td>
+  </tr>
+</table>
 
-## 6. Hasil pengujian
+## 7. Hasil pengujian
 
 > **TODO:** jalankan `flutter test` lalu tempel output aslinya di sini.
 
 ```
 flutter test
-00:06 +80: All tests passed!                                                                                                              
+00:06 +80: All tests passed!
 ```
 
 `flutter analyze` harus bersih. Cakupan tes: kalkulator restok, nomor dan pesan WhatsApp, struk, repository produk, alur restok, pencatatan keuangan, PIN, ViewModel Checklist, Restok, Tabungan, Profil, Napas, Insight, dan kalkulator napas usaha, dan kalkulator hitung modal.
 
-## 7. Menjalankan
+## 8. Menjalankan
 
 ```bash
 flutter pub get
@@ -93,7 +117,7 @@ flutter analyze
 
 Mode `DEMO=true` perlu dipakai untuk melihat usulan restok dan ramalan kas, karena keduanya butuh minimal 3 hari data penjualan.
 
-## 8. Arsitektur singkat
+## 9. Arsitektur singkat
 
 Arsitektur berlapis sesuai panduan resmi Flutter: **View → ViewModel → Repository → Service**, dengan **Domain** (model imutabel dan kalkulator murni). Dependensi didaftarkan di satu tempat, `config/dependencies.dart`, memakai `MultiProvider`. Penyimpanan lokal lewat `shared_preferences`, hanya diakses oleh `DagiraService`. Diagram: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -108,7 +132,7 @@ test/
 docs/
 ```
 
-## 9. Batasan yang diketahui
+## 10. Batasan yang diketahui
 
 - Data hanya tersimpan **lokal** di perangkat dan hilang bila aplikasi dihapus. Arsitektur Service disiapkan agar mudah diganti cloud.
 - Layar masuk adalah **akun contoh**; belum tersambung ke server.
