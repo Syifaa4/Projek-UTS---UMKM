@@ -34,4 +34,12 @@ void main() {
     );
     expect(pesan, startsWith('Halo, saya dari Toko'));
   });
+
+  test('sapaan supplier memuat nama supplier dan usaha', () {
+    expect(
+      pesanSapaSupplier(namaUsaha: 'Kopi Senja', namaSupplier: 'Pak Budi'),
+      'Halo Kak Pak Budi, saya dari Kopi Senja.',
+    );
+    expect(pesanSapaSupplier(namaUsaha: '', namaSupplier: ''), 'Halo.');
+  });
 }

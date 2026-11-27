@@ -10,6 +10,7 @@ import '../../domain/models/pesanan_restok.dart';
 import '../../domain/models/produk.dart';
 import '../../domain/models/rekomendasi.dart';
 import '../../domain/models/supplier.dart';
+import '../../domain/pesan_wa.dart';
 
 /// Satu usulan restok lengkap dengan produk dan suppliernya, siap tampil.
 class UsulanItem {
@@ -151,6 +152,14 @@ class RestokViewModel extends ChangeNotifier {
       : null;
 
   void hapusSupplier(Supplier s) => supplier.hapus(s.id);
+
+  bool punyaWa(Supplier s) => s.wa.isNotEmpty;
+
+  /// Sapaan awal untuk chat WhatsApp ke supplier ini.
+  String pesanSapa(Supplier s) => pesanSapaSupplier(
+        namaUsaha: profil.pengaturan.namaUsaha,
+        namaSupplier: s.nama,
+      );
 
   // -------------------------------------------------------- lifecycle
   void _dariRepository() => notifyListeners();

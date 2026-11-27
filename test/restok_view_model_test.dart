@@ -170,4 +170,15 @@ void main() {
     vm.hitungUlang();
     expect(n, greaterThan(0));
   });
+
+  // ---- BARU: Test dari Langkah 9 ----
+  test('chat supplier: nomor kosong terdeteksi dan sapaan memakai nama usaha', () {
+    vm.tambahSupplier(nama: 'Toko Maju', wa: '6281234567890');
+    vm.tambahSupplier(nama: 'Toko Kosong', wa: '');
+    final maju = vm.daftarSupplier.first.supplier;
+    final kosong = vm.daftarSupplier.last.supplier;
+    expect(vm.punyaWa(maju), isTrue);
+    expect(vm.punyaWa(kosong), isFalse);
+    expect(vm.pesanSapa(maju), 'Halo Kak Toko Maju, saya dari Kopi Senja.');
+  });
 }

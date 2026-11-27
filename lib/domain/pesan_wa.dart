@@ -25,3 +25,15 @@ String pesanRestok({
   b.write('Mohon info total harga dan estimasi pengiriman ya. Terima kasih 🙏');
   return b.toString();
 }
+
+/// Sapaan awal untuk chat ke supplier (bukan pesanan).
+String pesanSapaSupplier({
+  required String namaUsaha,
+  required String namaSupplier,
+}) {
+  final sapa =
+      namaSupplier.trim().isEmpty ? 'Halo' : 'Halo Kak ${namaSupplier.trim()}';
+  final dari =
+      namaUsaha.trim().isEmpty ? '' : ', saya dari ${namaUsaha.trim()}';
+  return '$sapa$dari.';
+}

@@ -51,7 +51,10 @@ Kumpulan kabar dan peringatan yang **dihitung dari data usaha sendiri**, bukan t
 ### Belanja sadar-kas
 Usulan restok dihitung dari kecepatan jual, waktu tunggu, dan kas. Batas belanja = saldo − pesanan terencana − batas aman − dana tabungan terkunci. Pesan WhatsApp ke supplier terisi otomatis.
 
-> **Belum dibuat** (tidak ada di aplikasi saat ini): Tanya DAGIRA (AI agent), hitung modal/HPP, Rapor Usaha PDF, struk PDF, pengingat kalender, scan nota. Rencananya ada di `docs/PROJECT.md`.
+### Hitung modal (HPP)
+Empat jenis usaha (beli lalu jual, diolah, paket, karya satuan) dihitung dengan satu rumus: total biaya ÷ jumlah jadi. Komponen tanpa harga ditandai dan menghalangi tombol Pakai. Ada saran harga jual dengan untung 20/30/50% yang dibulatkan ke atas. Semua hitungan rule-based. Dibuka dari tombol **Hitung modal** di formulir produk; tombol **Pakai modal ini** mengisi kolom Harga modal (dan Harga jual).
+
+> **Belum dibuat** (tidak ada di aplikasi saat ini): Tanya DAGIRA (AI agent), hitung modal dengan bahasa sehari-hari (AI), Rapor Usaha PDF, struk PDF, pengingat kalender, scan nota. Rencananya ada di `docs/PROJECT.md`.
 
 ## 5. Tangkapan layar
 
@@ -76,7 +79,7 @@ $ flutter test
 [tempel output flutter test di sini, mis. "All tests passed!"]
 ```
 
-`flutter analyze` harus bersih. Cakupan tes: kalkulator restok, nomor dan pesan WhatsApp, struk, repository produk, alur restok, pencatatan keuangan, PIN, ViewModel Checklist, Restok, Tabungan, Profil, Napas, Insight, dan kalkulator napas usaha.
+`flutter analyze` harus bersih. Cakupan tes: kalkulator restok, nomor dan pesan WhatsApp, struk, repository produk, alur restok, pencatatan keuangan, PIN, ViewModel Checklist, Restok, Tabungan, Profil, Napas, Insight, dan kalkulator napas usaha, dan kalkulator hitung modal.
 
 ## 7. Menjalankan
 

@@ -31,7 +31,7 @@ Pencatatan terasa sebagai kerja tambahan karena hasilnya tidak langsung terlihat
 1. Mengurangi stok kosong dan modal yang mengendap lewat usulan restok yang sadar kas.
 2. Membuat pencatatan tidak terasa sebagai kerja dua kali.
 3. Membantu pemilik memisahkan uang usaha dari dana yang sudah dialokasikan.
-4. Membantu pemilik mengetahui modal sebenarnya per produk (HPP). *(rencana)*
+4. Membantu pemilik mengetahui modal sebenarnya per produk (HPP). *(Hitung Cepat sudah ada)*
 5. Menghasilkan ringkasan usaha dari data harian untuk bahan pengajuan pembiayaan. *(rencana)*
 6. Menerapkan arsitektur berlapis Flutter (View, ViewModel, Repository, Service) dengan rapi dan teruji.
 
@@ -72,7 +72,7 @@ Pencatatan terasa sebagai kerja tambahan karena hasilnya tidak langsung terlihat
 | Checklist | Pesanan dengan `CheckboxListTile`; item tercentang pindah ke Selesai; badge pada tab Restok | **Sudah** | |
 | Fitur buatan sendiri | Insight (data informasi) dan Napas Usaha; Tanya DAGIRA menyusul | **Sebagian** | Insight dan Napas sudah; Tanya DAGIRA belum |
 | Service | `DagiraService` via `Future.delayed()`; ≥5 data contoh per jenis | **Sudah** | Mode `DEMO=true`: 10 produk, 3 supplier, 6 pesanan, ≥5 pos tabungan, 6 tips, 14 hari penjualan |
-| ViewModel | Satu `ChangeNotifier` per halaman (`isLoading`, `error`, `load()`), via `ListenableBuilder` | **Sebagian** | Ada: Home, Checklist, Daftar Produk, Input, Insight, Restok, Tabungan, Profil, Napas. Belum: `tanya_dagira_view_model.dart` |
+| ViewModel | Satu `ChangeNotifier` per halaman (`isLoading`, `error`, `load()`), via `ListenableBuilder` | **Sebagian** | Ada: Home, Checklist, Daftar Produk, Input, Insight, Restok, Tabungan, Profil, Napas, Hitung Modal. Belum: `tanya_dagira_view_model.dart` |
 | Dependency | `config/dependencies.dart` dengan `MultiProvider`, `context.read()` | **Sudah** | |
 | Test | Minimal satu unit test ViewModel fitur buatan sendiri | **Sudah** | Cek `insight_view_model_test.dart` ada dan lulus |
 | README | Format tugas | **Sudah disusun** | Isi screenshot dan output `flutter test` |
@@ -108,7 +108,7 @@ Pencatatan terasa sebagai kerja tambahan karena hasilnya tidak langsung terlihat
 | Struk PDF | Struk dibagikan sebagai PDF 80 mm | Rule-based | Belum (struk baru bisa disalin) |
 | Pengingat kalender | Tombol Ingatkan membuka Google Calendar via URL | Rule-based | Belum |
 | Rapor Usaha (PDF) | Ringkasan omzet, laba, arus kas, konsistensi catat | Rule-based | Rencana, Lapis 2 |
-| Hitung modal (HPP) | Modal per produk 4 jenis + saran harga jual | Rule-based | Rencana, Lapis 2 |
+| Hitung modal (HPP) | Modal per produk untuk 4 jenis usaha + saran harga jual (Hitung Cepat) | Rule-based | Sudah |
 | Tanya DAGIRA | Tanya jawab atas data sendiri dengan tool lokal | AI agent | Rencana, Lapis 2 (prioritas AI) |
 | Hitung modal bahasa sendiri | Ekstraksi kalimat bebas oleh AI | AI workflow | Rencana, Lapis 3 |
 | Scan nota supplier | Foto nota menjadi draf pencocokan pesanan | AI workflow | Rencana, Lapis 3 |
@@ -149,7 +149,9 @@ Arsitektur berlapis sesuai panduan resmi Flutter. Detail dan diagram Mermaid ada
 
 **D. Napas Usaha:** kartu di Beranda menunjukkan berapa hari kas bertahan; layar penuh menampilkan ramalan 14 hari dan simulasi "jika semua usulan disetujui".
 
-**E. Tanya DAGIRA, HPP (rencana):** lihat §9 dan `ARCHITECTURE.md` diagram 3.
+**E. Hitung modal (HPP):** di formulir produk, pemilik menekan Hitung modal, memilih jenis (beli lalu jual, diolah, paket, karya satuan), mengisi biaya dan jumlah jadi. Kode menghitung modal per satuan dan saran harga jual (untung 20/30/50%, dibulatkan ke atas). Komponen tanpa harga ditandai dan menghalangi tombol Pakai. Pakai modal ini mengisi kolom Harga modal (dan Harga jual) di formulir.
+
+**F. Tanya DAGIRA (rencana):** lihat §9 dan `ARCHITECTURE.md` diagram 3.
 
 ## 9. Strategi Otomasi dan AI
 
@@ -170,7 +172,7 @@ Mengacu pada kerangka *From Automation to Agentic AI* (Hacktiv8, 2026): pilih ca
 | Waktu dan jumlah ketukan transaksi | Pengukuran langsung alur Kasir |
 | Pencegahan stok kosong dan kas habis | Simulasi: "beli semua stok menipis" vs usulan sadar-kas |
 | Ketepatan ramalan kas | Unit test `napas_usaha_test.dart` dan perbandingan dengan data demo |
-| Ketepatan hitung modal (HPP) | Unit test kalkulator + ~20 kalimat contoh *(rencana)* |
+| Ketepatan hitung modal (HPP) | Unit test kalkulator (`hitung_modal_test.dart`), termasuk contoh ayam Rp52.500 / 8 = Rp6.563; ~20 kalimat contoh untuk versi AI *(rencana)* |
 | Ketepatan Tanya DAGIRA | 15–20 skenario dengan pemetaan tool *(rencana)* |
 | Kebergunaan | Wawancara dan uji coba singkat dengan 2–3 pemilik UMKM |
 | Kualitas kode | `flutter test` dan `flutter analyze` tanpa error |
@@ -206,9 +208,9 @@ Pencatatan dasar dan kasir ringan gratis sebagai pintu masuk; fitur copilot menj
 
 ## 14. Rencana Pengembangan
 
-1. **Selesai:** onboarding dan setup, tema, produk bebas, kasir dan salin struk, usulan restok, WhatsApp, checklist, tabungan, penyimpanan lokal, ViewModel per halaman, Insight, Napas Usaha, desain baru.
+1. **Selesai:** onboarding dan setup, tema, produk bebas, kasir dan salin struk, usulan restok, WhatsApp, checklist, tabungan, penyimpanan lokal, ViewModel per halaman, Insight, Napas Usaha, Hitung modal (HPP), desain baru.
 2. **Lapis 1 (wajib), sisa:** screenshot dan hasil `flutter test` untuk README; uji di HP asli; izin Android, nama dan ikon aplikasi.
-3. **Lapis 2:** Hitung modal (HPP) rule-based, Tanya DAGIRA beserta kasus uji, Rapor Usaha PDF.
+3. **Lapis 2:** Tanya DAGIRA beserta kasus uji, Rapor Usaha PDF.
 4. **Lapis 3 (bila waktu cukup):** HPP bahasa sehari-hari (AI), scan nota, alokasi tabungan otomatis, struk PDF, pengingat kalender.
 5. **Ditunda:** scan produk lewat kamera.
 
@@ -223,6 +225,7 @@ Pencatatan dasar dan kasir ringan gratis sebagai pintu masuk; fitur copilot menj
 | `shared_preferences` (JSON) | Cukup untuk volume data tugas, tanpa skema database | Mudah diganti di Service |
 | Napas Usaha rule-based | Hasil harus deterministik dan teruji | Kalkulator murni `hitungNapas` |
 | Belanja stok dihitung terpisah dari pengeluaran rutin | Hindari hitung ganda | Pesanan berjalan dan usulan jadi "belanja terjadwal" |
+| Hasil Hitung modal ditulis ke kolom Harga modal produk | Tanpa mengubah model `Produk`; pemilik tetap bisa mengedit sebelum Simpan | Untuk produk diolah/paket/karya, angka itu modal per porsi, bukan harga bahan dari supplier |
 | Mode demo `--dart-define=DEMO=true` | Algoritma butuh ≥3 hari riwayat | Data simulasi hanya saat demo |
 | Prioritas AI: Tanya DAGIRA (bila hanya satu AI) | Paling berguna dan memenuhi kriteria agentic | Tool lokal terisolasi, batas wewenang di kode |
 | Scan produk kamera ditunda | Akurasi visual belum terjamin | Prototipe 15 barang nanti |
@@ -245,8 +248,8 @@ Pencatatan dasar dan kasir ringan gratis sebagai pintu masuk; fitur copilot menj
 
 | Komponen | Metode | Target |
 |---|---|---|
-| ViewModel (Checklist, Restok, Tabungan, Profil, Napas, Insight) | Unit test terisolasi | Semua lulus `flutter test` |
-| Kalkulator restok dan napas usaha | Unit test aturan, batas, dan data kurang | Hitungan sesuai |
+| ViewModel (Checklist, Restok, Tabungan, Profil, Napas, Insight, Hitung Modal) | Unit test terisolasi | Semua lulus `flutter test` |
+| Kalkulator restok, napas usaha, dan hitung modal | Unit test aturan, batas, dan data kurang | Hitungan sesuai |
 | Pesan dan nomor WhatsApp, struk | Unit test | Format benar |
 | Alur restok end-to-end | Tes alur (`restok_alur_test.dart`) | Stok, kas, badge konsisten |
 | Algoritma usulan restok | Simulasi beberapa hari penjualan | Mencegah kas minus vs beli semua stok menipis |

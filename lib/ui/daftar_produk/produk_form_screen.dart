@@ -7,12 +7,14 @@ import 'package:provider/provider.dart';
 
 import '../../data/repositories/produk_repository.dart';
 import '../../data/repositories/supplier_repository.dart';
+import '../../domain/hitung_modal.dart'; // BARU (Langkah 10a)
 import '../../domain/models/produk.dart';
 import '../../domain/models/supplier.dart';
 import '../core/theme/app_theme.dart';
 import '../core/widgets/common.dart';
 import '../core/widgets/glass.dart';
 import '../core/widgets/ribuan_formatter.dart';
+import '../hitung_modal/hitung_modal_screen.dart'; // BARU (Langkah 10a)
 import '../restok/form_supplier_sheet.dart';
 
 // DIHAPUS (b): const _emojiPilihan = [ ... ];
@@ -93,6 +95,32 @@ class _ProdukFormScreenState extends State<ProdukFormScreen> {
 
   int _angka(TextEditingController k, int bawaan) =>
       k.text.trim().isEmpty ? bawaan : angkaDari(k.text);
+
+  // BARU (Langkah 10b) ------------------------------------------ hitung modal
+
+  /// Buka layar Hitung modal, lalu isi kolom modal (dan harga jual).
+  Future<void> _hitungModal() async {
+    final hasil = await Navigator.push<PakaiModal>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HitungModalScreen(
+          namaProduk: _nama.text.trim(),
+          satuan: _satuan.text.trim(),
+        ),
+      ),
+    );
+    if (hasil == null || !mounted) return;
+    setState(() {
+      _beli.text = ribuan(hasil.modal);
+      _errBeli = null;
+      final jual = hasil.hargaJual;
+      if (jual != null) {
+        _jual.text = ribuan(jual);
+        _errJual = null;
+      }
+    });
+  }
+  // ---------------------------------------------------------------------
 
   void _simpan() {
     final repo = context.read<ProdukRepository>();
@@ -519,6 +547,15 @@ class _ProdukFormScreenState extends State<ProdukFormScreen> {
                   ),
                 ),
               ]),
+              // BARU (Langkah 10c): tombol buka layar Hitung modal
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _hitungModal,
+                  icon: const Icon(Icons.calculate_outlined, size: 18),
+                  label: const Text('Hitung modal'),
+                ),
+              ),
               if (jual > 0) ...[
                 const SizedBox(height: 8),
                 Text(
