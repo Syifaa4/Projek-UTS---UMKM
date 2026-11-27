@@ -75,8 +75,8 @@ Empat jenis usaha (beli lalu jual, diolah, paket, karya satuan) dihitung dengan 
 > **TODO:** jalankan `flutter test` lalu tempel output aslinya di sini.
 
 ```
-$ flutter test
-[tempel output flutter test di sini, mis. "All tests passed!"]
+flutter test
+00:06 +80: All tests passed!                                                                                                              
 ```
 
 `flutter analyze` harus bersih. Cakupan tes: kalkulator restok, nomor dan pesan WhatsApp, struk, repository produk, alur restok, pencatatan keuangan, PIN, ViewModel Checklist, Restok, Tabungan, Profil, Napas, Insight, dan kalkulator napas usaha, dan kalkulator hitung modal.
