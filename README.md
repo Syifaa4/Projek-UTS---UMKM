@@ -1,7 +1,7 @@
 # DAGIRA — Copilot Keputusan Harian UMKM
 
 > Tugas Flutter: aplikasi berarsitektur berlapis (tema bebas)
-> Penyusun: **[Nama] — [NIM]** · Versi: 27 November 2026
+> Penyusun: **Syifa Nurul Afifah — 20240040286 - TI24 G** 
 
 DAGIRA membantu pemilik usaha mikro dan kecil memutuskan **apa yang perlu dibeli, berapa banyak, dan apakah uangnya cukup**. Prinsipnya: *catat sekali, sisanya otomatis*. Penjualan dicatat sekali lewat kasir, lalu stok, kas, usulan restok, pesan WhatsApp ke supplier, dan dana tabungan mengikuti.
 
