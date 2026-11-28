@@ -57,10 +57,7 @@ Empat jenis usaha (beli lalu jual, diolah, paket, karya satuan) dihitung dengan 
 > **Belum dibuat** (tidak ada di aplikasi saat ini): Tanya DAGIRA (AI agent), hitung modal dengan bahasa sehari-hari (AI), Rapor Usaha PDF, struk PDF, pengingat kalender, scan nota. Rencananya ada di `docs/PROJECT.md`.
 
 
-## 5. Demo Aplikasi
-https://drive.google.com/file/d/1F9xSXVpRmwNjMqZ3CQmuBGdy0vYVcYTo/view?usp=sharing
-
-## 6. Tangkapan layar
+## 5. Tangkapan layar
 
 > **TODO sebelum kumpul:** ambil screenshot dari aplikasi yang berjalan, simpan di `docs/screenshots/` dengan nama berikut.
 
@@ -94,7 +91,7 @@ https://drive.google.com/file/d/1F9xSXVpRmwNjMqZ3CQmuBGdy0vYVcYTo/view?usp=shari
   </tr>
 </table>
 
-## 7. Hasil pengujian
+## 6. Hasil pengujian
 
 > **TODO:** jalankan `flutter test` lalu tempel output aslinya di sini.
 
@@ -105,7 +102,7 @@ flutter test
 
 `flutter analyze` harus bersih. Cakupan tes: kalkulator restok, nomor dan pesan WhatsApp, struk, repository produk, alur restok, pencatatan keuangan, PIN, ViewModel Checklist, Restok, Tabungan, Profil, Napas, Insight, dan kalkulator napas usaha, dan kalkulator hitung modal.
 
-## 8. Menjalankan
+## 7. Menjalankan
 
 ```bash
 flutter pub get
@@ -117,7 +114,7 @@ flutter analyze
 
 Mode `DEMO=true` perlu dipakai untuk melihat usulan restok dan ramalan kas, karena keduanya butuh minimal 3 hari data penjualan.
 
-## 9. Arsitektur singkat
+## 8. Arsitektur singkat
 
 Arsitektur berlapis sesuai panduan resmi Flutter: **View → ViewModel → Repository → Service**, dengan **Domain** (model imutabel dan kalkulator murni). Dependensi didaftarkan di satu tempat, `config/dependencies.dart`, memakai `MultiProvider`. Penyimpanan lokal lewat `shared_preferences`, hanya diakses oleh `DagiraService`. Diagram: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -132,7 +129,7 @@ test/
 docs/
 ```
 
-## 10. Batasan yang diketahui
+## 9. Batasan yang diketahui
 
 - Data hanya tersimpan **lokal** di perangkat dan hilang bila aplikasi dihapus. Arsitektur Service disiapkan agar mudah diganti cloud.
 - Layar masuk adalah **akun contoh**; belum tersambung ke server.
